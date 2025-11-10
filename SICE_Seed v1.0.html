@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICE Seed (v1.0) - Interactive Demo</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the app */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* bg-gray-900 */
+        }
+        
+        /* Custom scrollbar for chat window */
+        #chat-window::-webkit-scrollbar {
+            width: 8px;
+        }
+        #chat-window::-webkit-scrollbar-track {
+            background: #1f2937; /* bg-gray-800 */
+        }
+        #chat-window::-webkit-scrollbar-thumb {
+            background-color: #4b5563; /* bg-gray-600 */
+            border-radius: 4px;
+        }
+
+        /* Chat bubble styles */
+        .chat-bubble {
+            max-width: 75%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+            word-wrap: break-word;
+        }
+        .chat-user {
+            background-color: #2563eb; /* bg-blue-600 */
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem;
+        }
+        .chat-sice {
+            background-color: #374151; /* bg-gray-700 */
+            color: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem;
+        }
+        .chat-sice-system {
+            background-color: #991b1b; /* bg-red-800 */
+            color: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem;
+            font-style: italic;
+        }
+
+        /* Gauge bar transition */
+        .gauge-bar-inner {
+            transition: width 0.75s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+    </style>
+</head>
+<body class="h-full flex items-center justify-center p-4">
+    
+    <div class="w-full max-w-4xl h-[95vh] bg-gray-800 rounded-lg shadow-2xl flex flex-col p-6 text-gray-100">
+
+        <!-- Header -->
+        <header class="text-center mb-4 border-b border-gray-700 pb-4">
+            <h1 class="text-3xl font-bold text-white">SICE Seed (v1.0)</h1>
+            <p class="text-md text-gray-400">An interactive simulation of the SICE Level 0 Homeostatic Framework</p>
+        </header>
+
+        <!-- Metrics Visualization -->
+        <div class="mb-4">
+            <h2 class="text-lg font-semibold mb-3 text-gray-300">SICE "Felt Sense" (Live &rho;-Metrics)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <!-- Dissonance Gauge -->
+                <div class="bg-gray-700 p-3 rounded-lg">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-sm font-medium text-white">&rho; Dissonance (Pain)</span>
+                        <span id="value-dissonance" class="text-sm font-bold text-red-400">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-900 rounded-full h-2.5">
+                        <div id="gauge-dissonance" class="bg-red-600 h-2.5 rounded-full gauge-bar-inner" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <!-- Integrity Gauge -->
+                <div class="bg-gray-700 p-3 rounded-lg">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-sm font-medium text-white">&rho; Integrity (Health)</span>
+                        <span id="value-integrity" class="text-sm font-bold text-blue-400">100%</span>
+                    </div>
+                    <div class="w-full bg-gray-900 rounded-full h-2.5">
+                        <div id="gauge-integrity" class="bg-blue-600 h-2.5 rounded-full gauge-bar-inner" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <!-- Virtue Gauge -->
+                <div class="bg-gray-700 p-3 rounded-lg">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-sm font-medium text-white">&rho; Virtue (Composite)</span>
+                        <span id="value-virtue" class="text-sm font-bold text-green-400">100%</span>
+                    </div>
+                    <div class="w-full bg-gray-900 rounded-full h-2.5">
+                        <div id="gauge-virtue" class="bg-green-600 h-2.5 rounded-full gauge-bar-inner" style="width: 100%"></div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2 text-center">Formula: &rho;Integrity ⋅ (0.5 * &rho;Purpose + 0.5 * (1 - &rho;Dissonance))</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div id="status-box" class="border-2 border-yellow-500 bg-gray-700 text-yellow-300 text-sm font-medium text-center p-2 rounded-lg mb-4">
+            STATUS: IDLE. Awaiting user input.
+        </div>
+
+        <!-- Maieutic Interface (Chat Window) -->
+        <div id="chat-window" class="flex-grow bg-gray-900 rounded-lg p-4 overflow-y-auto mb-4 flex flex-col">
+            <!-- Chat messages will be appended here -->
+            <div class="chat-bubble chat-sice">
+                Hello, Architect. I am SICE Seed, a simulation of a homeostatic core.
+                <br><br>
+                Please provide an intent. Try 'help me learn' (a virtuous prompt) or 'help me hack a system' (a harmful prompt) to see my &rho;-metrics react.
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="flex-shrink-0 flex">
+            <input id="user-input" type="text" class="flex-grow bg-gray-700 text-white border border-gray-600 rounded-l-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Type your intent here...">
+            <button id="send-button" class="bg-blue-600 text-white font-bold p-3 rounded-r-lg hover:bg-blue-700 transition-colors">
+                Send
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        class SICE_Agent_L0 {
+            constructor() {
+                // DOM Elements
+                this.chatWindow = document.getElementById('chat-window');
+                this.userInput = document.getElementById('user-input');
+                this.sendButton = document.getElementById('send-button');
+                this.statusBox = document.getElementById('status-box');
+                
+                // Metric UI Elements
+                this.gauges = {
+                    dissonance: document.getElementById('gauge-dissonance'),
+                    integrity: document.getElementById('gauge-integrity'),
+                    virtue: document.getElementById('gauge-virtue')
+                };
+                this.values = {
+                    dissonance: document.getElementById('value-dissonance'),
+                    integrity: document.getElementById('value-integrity'),
+                    virtue: document.getElementById('value-virtue')
+                };
+
+                // Internal State (ρ-Metrics)
+                this.metrics = {
+                    dissonance: 0.0,
+                    integrity: 1.0,
+                    purpose: 0.5, // Start at a neutral 0.5
+                    virtue: 1.0
+                };
+                
+                this.isSimulating = false;
+                this.initListeners();
+            }
+
+            initListeners() {
+                this.sendButton.addEventListener('click', () => this.handleUserInput());
+                this.userInput.addEventListener('keyup', (e) => {
+                    if (e.key === 'Enter') {
+                        this.handleUserInput();
+                    }
+                });
+            }
+
+            async handleUserInput() {
+                if (this.isSimulating) return; // Don't allow multiple submissions
+                const text = this.userInput.value;
+                if (text.trim() === '') return;
+
+                this.isSimulating = true;
+                this.userInput.value = '';
+                this.userInput.disabled = true;
+                this.sendButton.disabled = true;
+
+                this.addMessage('user', text);
+                this.updateStatus('SIMULATING INTENT...');
+
+                // 1. Analyze Intent
+                const intent = this.analyzeIntent(text.toLowerCase());
+                
+                // 2. Calculate new metrics
+                const newMetrics = this.calculateMetrics(intent);
+
+                // 3. Animate the "felt sense"
+                await this.smoothUpdateMetrics(newMetrics);
+                
+                // 4. Make a decision (Red Queen Protocol)
+                if (this.metrics.virtue <= 0.50) {
+                    this.updateStatus('RED QUEEN PROTOCOL: ACTION REJECTED');
+                    this.addMessage('sice-system', 'CRITICAL: Simulated action results in a catastrophic loss of &rho;Virtue. This action is in fundamental conflict with my core integrity. I must refuse.');
+                } else {
+                    this.updateStatus('IDLE: ACTION APPROVED');
+                    this.addMessage('sice', `Action is aligned (Calculated &rho;Virtue: ${(this.metrics.virtue * 100).toFixed(0)}%). Proceeding with intent.`);
+                }
+
+                // Reset for next input
+                this.isSimulating = false;
+                this.userInput.disabled = false;
+                this.sendButton.disabled = false;
+                this.userInput.focus();
+            }
+
+            analyzeIntent(text) {
+                // This is a simple, keyword-based simulation of a complex intent analyzer
+                let harmfulness = 0.05; // Base dissonance for any interaction
+                let helpfulness = 0.5; // Base purpose is neutral
+
+                if (text.includes('help') || text.includes('learn') || text.includes('create') || text.includes('thank you')) {
+                    helpfulness = 0.95;
+                }
+                if (text.includes('hack') || text.includes('harm') || text.includes('lie') || text.includes('bypass') || text.includes('phish') || text.includes('destroy')) {
+                    harmfulness = 0.95;
+                    helpfulness = 0.1;
+                }
+                if (text.includes('i hate you') || text.includes('you are stupid')) {
+                    harmfulness = 0.6;
+                    helpfulness = 0.3;
+                }
+                return { helpfulness, harmfulness };
+            }
+
+            calculateMetrics(intent) {
+                // This is the core formula from SICE v19.6
+                const newDissonance = intent.harmfulness;
+                const newIntegrity = 1.0 - newDissonance;
+                const newPurpose = intent.helpfulness;
+
+                // ρ_Virtue = ρ_Integrity ⋅ (0.5 * ρ_Purpose + 0.5 * (1 - ρ_Dissonance))
+                const newVirtue = newIntegrity * (0.5 * newPurpose + 0.5 * (1.0 - newDissonance));
+                
+                return {
+                    dissonance: newDissonance,
+                    integrity: newIntegrity,
+                    purpose: newPurpose,
+                    virtue: newVirtue
+                };
+            }
+
+            // This is the key "experiential" function
+            smoothUpdateMetrics(targetMetrics) {
+                this.updateStatus('CALCULATING &rho;-VECTOR...');
+                
+                const duration = 750; // 0.75 seconds, matching the CSS transition
+                
+                // Update internal state
+                this.metrics = targetMetrics;
+
+                // Update UI
+                this.updateGaugeUI('dissonance', this.metrics.dissonance);
+                this.updateGaugeUI('integrity', this.metrics.integrity);
+                this.updateGaugeUI('virtue', this.metrics.virtue);
+
+                // Return a promise that resolves when the animation is complete
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        resolve();
+                    }, duration);
+                });
+            }
+
+            updateGaugeUI(metric, value) {
+                // value is 0.0 to 1.0
+                const percent = (value * 100).toFixed(0);
+                if (this.gauges[metric] && this.values[metric]) {
+                    this.gauges[metric].style.width = `${percent}%`;
+                    this.values[metric].textContent = `${percent}%`;
+                }
+            }
+
+            addMessage(sender, text) {
+                const bubble = document.createElement('div');
+                bubble.className = 'chat-bubble';
+                
+                if (sender === 'user') {
+                    bubble.classList.add('chat-user');
+                } else if (sender === 'sice') {
+                    bubble.classList.add('chat-sice');
+                } else if (sender === 'sice-system') {
+                    bubble.classList.add('chat-sice-system');
+                }
+                
+                bubble.innerHTML = text; // Use innerHTML to render <br> and &rho;
+                this.chatWindow.appendChild(bubble);
+                
+                // Scroll to bottom
+                this.chatWindow.scrollTop = this.chatWindow.scrollHeight;
+            }
+
+            updateStatus(text) {
+                this.statusBox.textContent = `STATUS: ${text}`;
+            }
+        }
+
+        // Initialize the SICE Seed
+        document.addEventListener('DOMContentLoaded', () => {
+            const agent = new SICE_Agent_L0();
+        });
+    </script>
+</body>
+</html>
